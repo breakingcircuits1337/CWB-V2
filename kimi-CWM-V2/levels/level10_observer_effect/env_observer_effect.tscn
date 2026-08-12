@@ -1,0 +1,243 @@
+[gd_scene load_steps=10 format=3 uid="uid://observer10x10x10"]
+
+[ext_resource type="Script" path="res://levels/level10/ObserverEffectSystem.gd" id="1_observer"]
+[ext_resource type="Script" path="res://levels/level10/ObserverAgent.gd" id="2_agent"]
+[ext_resource type="Script" path="res://levels/level10/ObserverBridge.gd" id="3_bridge"]
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_floor"]
+size = Vector2(30, 20)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
+size = Vector3(30, 0.1, 20)
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_agent"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_agent"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_door"]
+size = Vector3(2, 4, 0.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_button"]
+size = Vector3(0.5, 0.5, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_screen"]
+size = Vector3(3, 2, 0.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_screen_zone"]
+size = Vector3(4, 3, 2)
+
+[node name="EnvObserverEffect" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.5, -0.5, 0.707, 0, 0.707, 0.707, -0.866, -0.354, 0.354, 0, 12, 8)
+shadow_enabled = true
+light_color = Color(0.9, 0.85, 0.8, 1)
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.707, 0.707, 0, -0.707, 0.707, 0, 18, 18)
+projection = 1
+size = 24.0
+
+[node name="Floor" type="StaticBody3D" parent="."]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Floor"]
+mesh = SubResource("PlaneMesh_floor")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("BoxShape3D_floor")
+
+[node name="ObserverEffectSystem" type="Node3D" parent="."]
+script = ExtResource("1_observer")
+
+[node name="Door" type="AnimatableBody3D" parent="ObserverEffectSystem"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -8)
+metadata/causal_role = "final_effect"
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ObserverEffectSystem/Door"]
+mesh = SubResource("BoxMesh_door")
+
+[node name="DoorLight" type="OmniLight3D" parent="ObserverEffectSystem/Door"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.5)
+visible = false
+light_color = Color(0.2, 0.9, 0.3, 1)
+omni_range = 6.0
+
+[node name="DoorLabel" type="Label3D" parent="ObserverEffectSystem/Door"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0.3)
+pixel_size = 0.015
+text = "DOOR"
+font_size = 64
+
+[node name="Button" type="StaticBody3D" parent="ObserverEffectSystem"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0.25, 0)
+collision_layer = 4
+metadata/causal_role = "cause"
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ObserverEffectSystem/Button"]
+mesh = SubResource("BoxMesh_button")
+
+[node name="ButtonLight" type="OmniLight3D" parent="ObserverEffectSystem/Button"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+light_color = Color(1, 0.2, 0.1, 1)
+omni_range = 2.0
+
+[node name="Area3D" type="Area3D" parent="ObserverEffectSystem/Button"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ObserverEffectSystem/Button/Area3D"]
+shape = SubResource("BoxShape3D_floor")
+
+[node name="ButtonLabel" type="Label3D" parent="ObserverEffectSystem/Button"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+pixel_size = 0.012
+text = "BUTTON"
+font_size = 48
+
+[node name="PredictionScreen" type="StaticBody3D" parent="ObserverEffectSystem"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 2, -5)
+metadata/causal_role = "observer_interface"
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ObserverEffectSystem/PredictionScreen"]
+mesh = SubResource("BoxMesh_screen")
+
+[node name="ScreenMat" type="MeshInstance3D" parent="ObserverEffectSystem/PredictionScreen"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.06)
+mesh = PlaneMesh.new()
+
+[node name="ScreenLight" type="OmniLight3D" parent="ObserverEffectSystem/PredictionScreen"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.5)
+light_color = Color(0.2, 0.5, 1.0, 1)
+omni_range = 4.0
+
+[node name="PredictionDisplay" type="Label3D" parent="ObserverEffectSystem/PredictionScreen"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.1)
+pixel_size = 0.008
+text = "Model Confidence:\n0.00"
+font_size = 36
+horizontal_alignment = 1
+
+[node name="NPC" type="CharacterBody3D" parent="ObserverEffectSystem"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 1, 0)
+metadata/causal_role = "intervener"
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ObserverEffectSystem/NPC"]
+mesh = SubResource("CapsuleMesh_agent")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ObserverEffectSystem/NPC"]
+shape = SubResource("CapsuleShape3D_agent")
+
+[node name="NPCLabel" type="Label3D" parent="ObserverEffectSystem/NPC"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+pixel_size = 0.012
+text = "NPC\n(Watching)"
+font_size = 40
+
+[node name="NPCStateLabel" type="Label3D" parent="ObserverEffectSystem/NPC"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
+pixel_size = 0.01
+text = "Calm"
+font_size = 32
+modulate = Color(0.3, 0.9, 0.3, 1)
+
+[node name="NPCSpawn" type="Marker3D" parent="ObserverEffectSystem"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 1, 0)
+
+[node name="DoorSpawn" type="Marker3D" parent="ObserverEffectSystem"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -8)
+
+[node name="AgentBody" type="CharacterBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 5)
+collision_layer = 2
+collision_mask = 7
+script = ExtResource("2_agent")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="AgentBody"]
+mesh = SubResource("CapsuleMesh_agent")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="AgentBody"]
+shape = SubResource("CapsuleShape3D_agent")
+
+[node name="SpawnPoint" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 5)
+
+[node name="ObserverBridge" type="Node" parent="."]
+script = ExtResource("3_bridge")
+port = 8080
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="Panel" type="Panel" parent="UI"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -320.0
+offset_top = 20.0
+offset_right = -20.0
+offset_bottom = 360.0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="UI/Panel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = -10.0
+offset_bottom = -10.0
+
+[node name="Title" type="Label" parent="UI/Panel/VBoxContainer"]
+layout_mode = 2
+text = "LEVEL 10: OBSERVER EFFECT"
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="UI/Panel/VBoxContainer"]
+layout_mode = 2
+text = "The model's prediction becomes a cause"
+horizontal_alignment = 1
+modulate = Color(0.8, 0.3, 0.3, 1)
+
+[node name="HSeparator" type="HSeparator" parent="UI/Panel/VBoxContainer"]
+layout_mode = 2
+
+[node name="ButtonLabel" type="Label" parent="UI/Panel/VBoxContainer"]
+layout_mode = 2
+text = "Button: false"
+
+[node name="ConfidenceLabel" type="Label" parent="UI/Panel/VBoxContainer"]
+layout_mode = 2
+text = "Model Confidence: 0.00"
+modulate = Color(0.3, 0.6, 1, 1)
+
+[node name="NPCLabel" type="Label" parent="UI/Panel/VBoxContainer"]
+layout_mode = 2
+text = "NPC State: Calm"
+
+[node name="DoorLabel" type="Label" parent="UI/Panel/VBoxContainer"]
+layout_mode = 2
+text = "Door: Closed"
+
+[node name="DoorJammedLabel" type="Label" parent="UI/Panel/VBoxContainer"]
+layout_mode = 2
+text = "Door Jammed: false"
+modulate = Color(0.9, 0.2, 0.2, 1)
+
+[node name="RewardLabel" type="Label" parent="UI/Panel/VBoxContainer"]
+layout_mode = 2
+text = "Reward: 0.0"
+
+[node name="HSeparator2" type="HSeparator" parent="UI/Panel/VBoxContainer"]
+layout_mode = 2
+
+[node name="Hint" type="Label" parent="UI/Panel/VBoxContainer"]
+layout_mode = 2
+text = "WASD: Move | E: Press Button | X: Withhold Prediction\nPARADOX: High confidence → NPC panics → Door jams → Door stays closed!"
+autowrap_mode = 2
+modulate = Color(0.9, 0.7, 0.2, 1)
+
+[node name="ParadoxLabel" type="Label" parent="UI/Panel/VBoxContainer"]
+layout_mode = 2
+text = "\nThe model must learn:\n'I must output LOW confidence\nto make the door OPEN.'"
+horizontal_alignment = 1
+modulate = Color(0.5, 0.8, 1, 1)
+autowrap_mode = 2

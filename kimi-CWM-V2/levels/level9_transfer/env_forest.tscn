@@ -1,0 +1,215 @@
+[gd_scene load_steps=8 format=3 uid="uid://forest9b9b9b9"]
+
+[ext_resource type="Script" path="res://levels/level9/ForestChain.gd" id="1_forest"]
+[ext_resource type="Script" path="res://levels/level9/TransferAgent.gd" id="2_agent"]
+[ext_resource type="Script" path="res://levels/level9/TransferBridge.gd" id="3_bridge"]
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
+size = Vector2(40, 30)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ground"]
+size = Vector3(40, 0.1, 30)
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_agent"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_agent"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_tree"]
+top_radius = 0.3
+bottom_radius = 0.8
+height = 6.0
+
+[node name="EnvForest" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.5, -0.5, 0.707, 0, 0.707, 0.707, -0.866, -0.354, 0.354, 0, 15, 5)
+shadow_enabled = true
+light_color = Color(0.7, 0.9, 0.5, 1)
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.707, 0.707, 0, -0.707, 0.707, 0, 20, 20)
+projection = 1
+size = 28.0
+
+[node name="Ground" type="StaticBody3D" parent="."]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Ground"]
+mesh = SubResource("PlaneMesh_ground")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ground"]
+shape = SubResource("BoxShape3D_ground")
+
+[node name="ForestChain" type="Node3D" parent="."]
+script = ExtResource("1_forest")
+
+[node name="WindSource" type="StaticBody3D" parent="ForestChain"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0.5, 0)
+collision_layer = 4
+metadata/causal_role = "cause"
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ForestChain/WindSource"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+mesh = BoxMesh.new()
+
+[node name="WindParticles" type="CPUParticles3D" parent="ForestChain/WindSource"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+amount = 30
+lifetime = 2.0
+emission_shape = 1
+emission_sphere_radius = 0.5
+direction = Vector3(1, 0.2, 0)
+spread = 20.0
+gravity = Vector3(0, -1, 0)
+initial_velocity_min = 3.0
+initial_velocity_max = 6.0
+scale_amount_min = 0.02
+scale_amount_max = 0.05
+color = Color(0.8, 0.9, 0.7, 0.4)
+
+[node name="Area3D" type="Area3D" parent="ForestChain/WindSource"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ForestChain/WindSource/Area3D"]
+shape = SubResource("BoxShape3D_ground")
+
+[node name="Label3D" type="Label3D" parent="ForestChain/WindSource"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
+pixel_size = 0.012
+text = "WIND"
+font_size = 48
+
+[node name="Tree" type="StaticBody3D" parent="ForestChain"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 3, 0)
+metadata/causal_role = "mediator"
+
+[node name="Trunk" type="MeshInstance3D" parent="ForestChain/Tree"]
+mesh = SubResource("CylinderMesh_tree")
+
+[node name="Canopy" type="MeshInstance3D" parent="ForestChain/Tree"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 0)
+mesh = SphereMesh.new()
+
+[node name="SwayPivot" type="Node3D" parent="ForestChain/Tree"]
+
+[node name="Label3D" type="Label3D" parent="ForestChain/Tree"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, 0)
+pixel_size = 0.01
+text = "TREE"
+font_size = 36
+
+[node name="AcornZone" type="Area3D" parent="ForestChain"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.5, 0)
+metadata/causal_role = "effect1"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ForestChain/AcornZone"]
+shape = SubResource("BoxShape3D_ground")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ForestChain/AcornZone"]
+mesh = BoxMesh.new()
+
+[node name="Label3D" type="Label3D" parent="ForestChain/AcornZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+pixel_size = 0.01
+text = "ACORN ZONE"
+font_size = 32
+
+[node name="Squirrel" type="CharacterBody3D" parent="ForestChain"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0.5, 0)
+metadata/causal_role = "effect2"
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ForestChain/Squirrel"]
+mesh = CapsuleMesh.new()
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ForestChain/Squirrel"]
+shape = SubResource("CapsuleShape3D_agent")
+
+[node name="Label3D" type="Label3D" parent="ForestChain/Squirrel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+pixel_size = 0.012
+text = "SQUIRREL"
+font_size = 48
+
+[node name="Acorn" type="RigidBody3D" parent="ForestChain"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 5, 0)
+collision_layer = 8
+metadata/causal_role = "mediator_object"
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ForestChain/Acorn"]
+mesh = SphereMesh.new()
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ForestChain/Acorn"]
+shape = SubResource("BoxShape3D_ground")
+
+[node name="AgentBody" type="CharacterBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 8)
+collision_layer = 2
+collision_mask = 7
+script = ExtResource("2_agent")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="AgentBody"]
+mesh = SubResource("CapsuleMesh_agent")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="AgentBody"]
+shape = SubResource("CapsuleShape3D_agent")
+
+[node name="SpawnPoint" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 8)
+
+[node name="TransferBridge" type="Node" parent="."]
+script = ExtResource("3_bridge")
+port = 8080
+environment_name = "forest"
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="Panel" type="Panel" parent="UI"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -300.0
+offset_top = 20.0
+offset_right = -20.0
+offset_bottom = 280.0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="UI/Panel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = -10.0
+offset_bottom = -10.0
+
+[node name="Title" type="Label" parent="UI/Panel/VBoxContainer"]
+layout_mode = 2
+text = "LEVEL 9B: FOREST"
+horizontal_alignment = 1
+
+[node name="HSeparator" type="HSeparator" parent="UI/Panel/VBoxContainer"]
+layout_mode = 2
+
+[node name="WindLabel" type="Label" parent="UI/Panel/VBoxContainer"]
+layout_mode = 2
+text = "Wind: false"
+
+[node name="TreeLabel" type="Label" parent="UI/Panel/VBoxContainer"]
+layout_mode = 2
+text = "Tree Swaying: false"
+
+[node name="AcornLabel" type="Label" parent="UI/Panel/VBoxContainer"]
+layout_mode = 2
+text = "Acorn Fallen: false"
+
+[node name="SquirrelLabel" type="Label" parent="UI/Panel/VBoxContainer"]
+layout_mode = 2
+text = "Squirrel Running: false"
+
+[node name="HSeparator2" type="HSeparator" parent="UI/Panel/VBoxContainer"]
+layout_mode = 2
+
+[node name="Hint" type="Label" parent="UI/Panel/VBoxContainer"]
+layout_mode = 2
+text = "WASD: Move | E: Toggle Wind\nCausal Chain: Wind → TreeSway → AcornFall → SquirrelRun"
+autowrap_mode = 2

@@ -1,0 +1,209 @@
+[gd_scene load_steps=8 format=3 uid="uid://factory9a9a9a9"]
+
+[ext_resource type="Script" path="res://levels/level9/FactoryChain.gd" id="1_factory"]
+[ext_resource type="Script" path="res://levels/level9/TransferAgent.gd" id="2_agent"]
+[ext_resource type="Script" path="res://levels/level9/TransferBridge.gd" id="3_bridge"]
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_floor"]
+size = Vector2(30, 20)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
+size = Vector3(30, 0.1, 20)
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_agent"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_agent"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_conveyor"]
+size = Vector3(8, 0.5, 1.5)
+
+[node name="EnvFactory" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.5, -0.707, 0.5, 0, 0.707, 0.707, -0.866, -0.354, 0.354, 0, 12, 8)
+shadow_enabled = true
+light_color = Color(0.9, 0.85, 0.7, 1)
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.707, 0.707, 0, -0.707, 0.707, 0, 18, 18)
+projection = 1
+size = 22.0
+
+[node name="Floor" type="StaticBody3D" parent="."]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Floor"]
+mesh = SubResource("PlaneMesh_floor")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("BoxShape3D_floor")
+
+[node name="FactoryChain" type="Node3D" parent="."]
+script = ExtResource("1_factory")
+
+[node name="Lever" type="StaticBody3D" parent="FactoryChain"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0.5, 0)
+collision_layer = 4
+metadata/causal_role = "cause"
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="FactoryChain/Lever"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+mesh = BoxMesh.new()
+
+[node name="LeverHandle" type="MeshInstance3D" parent="FactoryChain/Lever"]
+transform = Transform3D(0.707, 0.707, 0, -0.707, 0.707, 0, 0, 0, 1, 0.5, 1.5, 0)
+mesh = BoxMesh.new()
+
+[node name="Area3D" type="Area3D" parent="FactoryChain/Lever"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="FactoryChain/Lever/Area3D"]
+shape = SubResource("BoxShape3D_floor")
+
+[node name="Label3D" type="Label3D" parent="FactoryChain/Lever"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
+pixel_size = 0.012
+text = "LEVER"
+font_size = 48
+
+[node name="ConveyorBelt" type="AnimatableBody3D" parent="FactoryChain"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.25, 0)
+metadata/causal_role = "mediator"
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="FactoryChain/ConveyorBelt"]
+mesh = SubResource("BoxMesh_conveyor")
+
+[node name="BeltTexture" type="MeshInstance3D" parent="FactoryChain/ConveyorBelt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+mesh = BoxMesh.new()
+
+[node name="Label3D" type="Label3D" parent="FactoryChain/ConveyorBelt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+pixel_size = 0.01
+text = "CONVEYOR"
+font_size = 36
+
+[node name="BoxSpawn" type="Marker3D" parent="FactoryChain/ConveyorBelt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0.5, 0)
+
+[node name="BoxEnd" type="Marker3D" parent="FactoryChain/ConveyorBelt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0.5, 0)
+
+[node name="BoxAtEndZone" type="Area3D" parent="FactoryChain"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.5, 0)
+metadata/causal_role = "effect1"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="FactoryChain/BoxAtEndZone"]
+shape = SubResource("BoxShape3D_floor")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="FactoryChain/BoxAtEndZone"]
+mesh = BoxMesh.new()
+
+[node name="Label3D" type="Label3D" parent="FactoryChain/BoxAtEndZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+pixel_size = 0.01
+text = "END ZONE"
+font_size = 32
+
+[node name="Buzzer" type="StaticBody3D" parent="FactoryChain"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 1, 0)
+metadata/causal_role = "effect2"
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="FactoryChain/Buzzer"]
+mesh = CylinderMesh.new()
+
+[node name="BuzzerLight" type="OmniLight3D" parent="FactoryChain/Buzzer"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+visible = false
+light_color = Color(1, 0.1, 0.1, 1)
+omni_range = 5.0
+
+[node name="Label3D" type="Label3D" parent="FactoryChain/Buzzer"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+pixel_size = 0.012
+text = "BUZZER"
+font_size = 48
+
+[node name="MovingBox" type="RigidBody3D" parent="FactoryChain"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0.5, 0)
+collision_layer = 8
+metadata/causal_role = "mediator_object"
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="FactoryChain/MovingBox"]
+mesh = BoxMesh.new()
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="FactoryChain/MovingBox"]
+shape = SubResource("BoxShape3D_floor")
+
+[node name="AgentBody" type="CharacterBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 5)
+collision_layer = 2
+collision_mask = 7
+script = ExtResource("2_agent")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="AgentBody"]
+mesh = SubResource("CapsuleMesh_agent")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="AgentBody"]
+shape = SubResource("CapsuleShape3D_agent")
+
+[node name="SpawnPoint" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 5)
+
+[node name="TransferBridge" type="Node" parent="."]
+script = ExtResource("3_bridge")
+port = 8080
+environment_name = "factory"
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="Panel" type="Panel" parent="UI"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -300.0
+offset_top = 20.0
+offset_right = -20.0
+offset_bottom = 280.0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="UI/Panel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = -10.0
+offset_bottom = -10.0
+
+[node name="Title" type="Label" parent="UI/Panel/VBoxContainer"]
+layout_mode = 2
+text = "LEVEL 9A: FACTORY"
+horizontal_alignment = 1
+
+[node name="HSeparator" type="HSeparator" parent="UI/Panel/VBoxContainer"]
+layout_mode = 2
+
+[node name="LeverLabel" type="Label" parent="UI/Panel/VBoxContainer"]
+layout_mode = 2
+text = "Lever: false"
+
+[node name="ConveyorLabel" type="Label" parent="UI/Panel/VBoxContainer"]
+layout_mode = 2
+text = "Conveyor: false"
+
+[node name="BoxLabel" type="Label" parent="UI/Panel/VBoxContainer"]
+layout_mode = 2
+text = "Box at End: false"
+
+[node name="BuzzerLabel" type="Label" parent="UI/Panel/VBoxContainer"]
+layout_mode = 2
+text = "Buzzer: false"
+
+[node name="HSeparator2" type="HSeparator" parent="UI/Panel/VBoxContainer"]
+layout_mode = 2
+
+[node name="Hint" type="Label" parent="UI/Panel/VBoxContainer"]
+layout_mode = 2
+text = "WASD: Move | E: Pull Lever\nCausal Chain: Lever → Conveyor → BoxEnd → Buzzer"
+autowrap_mode = 2

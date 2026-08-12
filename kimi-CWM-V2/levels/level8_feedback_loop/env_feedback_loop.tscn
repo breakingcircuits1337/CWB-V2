@@ -1,0 +1,239 @@
+[gd_scene load_steps=12 format=3 uid="uid://c8m8x8x8x8x8x"]
+
+[ext_resource type="Script" path="res://levels/level8/ThermalSystem.gd" id="1_thermal"]
+[ext_resource type="Script" path="res://levels/level8/AgentController8.gd" id="2_agent"]
+[ext_resource type="Script" path="res://levels/level8/NPCObserver.gd" id="3_npc"]
+[ext_resource type="Script" path="res://causal_bridge_server.gd" id="4_bridge"]
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_floor"]
+size = Vector2(20, 20)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
+size = Vector3(20, 0.1, 20)
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_agent"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_agent"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_heater"]
+size = Vector3(1, 1.5, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_heater"]
+size = Vector3(1, 1.5, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_button"]
+top_radius = 0.3
+bottom_radius = 0.3
+height = 0.1
+
+[sub_resource type="SphereMesh" id="SphereMesh_thermostat"]
+radius = 0.4
+height = 0.8
+
+[node name="EnvFeedbackLoop" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.707107, -0.5, 0.5, 0, 0.707107, 0.707107, -0.707107, -0.5, 0.5, 0, 10, 0)
+shadow_enabled = true
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.707107, 0.707107, 0, -0.707107, 0.707107, 0, 15, 15)
+projection = 1
+size = 18.0
+
+[node name="Floor" type="StaticBody3D" parent="."]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Floor"]
+mesh = SubResource("PlaneMesh_floor")
+skeleton = NodePath("../..")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("BoxShape3D_floor")
+
+[node name="ThermalSystem" type="Node3D" parent="."]
+script = ExtResource("1_thermal")
+target_temp = 25.0
+heater_power = 2.5
+ambient_loss_rate = 0.4
+thermostat_hysteresis = 0.8
+
+[node name="RoomZone" type="Area3D" parent="ThermalSystem"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ThermalSystem/RoomZone"]
+shape = SubResource("BoxShape3D_floor")
+
+[node name="Heater" type="StaticBody3D" parent="ThermalSystem"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0.75, -5)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ThermalSystem/Heater"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+mesh = SubResource("BoxMesh_heater")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ThermalSystem/Heater"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+shape = SubResource("BoxShape3D_heater")
+
+[node name="HeaterParticles" type="CPUParticles3D" parent="ThermalSystem/Heater"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+emitting = false
+amount = 50
+lifetime = 1.0
+emission_shape = 1
+emission_sphere_radius = 0.3
+direction = Vector3(0, 1, 0)
+spread = 30.0
+gravity = Vector3(0, 2, 0)
+initial_velocity_min = 1.0
+initial_velocity_max = 2.0
+scale_amount_min = 0.05
+scale_amount_max = 0.1
+color = Color(1, 0.3, 0.1, 0.6)
+
+[node name="TempDisplay" type="Label3D" parent="ThermalSystem"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
+pixel_size = 0.015
+double_sided = false
+text = "22.0°C"
+font_size = 64
+outline_size = 8
+
+[node name="TargetDisplay" type="Label3D" parent="ThermalSystem"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
+pixel_size = 0.01
+double_sided = false
+text = "Target: 25.0°C"
+font_size = 48
+outline_size = 6
+modulate = Color(0.5, 0.8, 1, 1)
+
+[node name="ThermostatVisual" type="MeshInstance3D" parent="ThermalSystem"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 1, -4)
+mesh = SubResource("SphereMesh_thermostat")
+
+[node name="ThermostatLabel" type="Label3D" parent="ThermalSystem/ThermostatVisual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+pixel_size = 0.008
+text = "THERMOSTAT"
+font_size = 32
+
+[node name="AgentBody" type="CharacterBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+collision_layer = 2
+collision_mask = 3
+script = ExtResource("2_agent")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="AgentBody"]
+mesh = SubResource("CapsuleMesh_agent")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="AgentBody"]
+shape = SubResource("CapsuleShape3D_agent")
+
+[node name="Camera3D" type="Camera3D" parent="AgentBody"]
+transform = Transform3D(1, 0, 0, 0, 0.866025, 0.5, 0, -0.5, 0.866025, 0, 3, 4)
+
+[node name="ThermostatButton" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.05, -4)
+collision_layer = 4
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ThermostatButton"]
+mesh = SubResource("CylinderMesh_button")
+
+[node name="Area3D" type="Area3D" parent="ThermostatButton"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ThermostatButton/Area3D"]
+shape = SubResource("CylinderMesh_button")
+
+[node name="ButtonLabel" type="Label3D" parent="ThermostatButton"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+pixel_size = 0.008
+text = "SET TARGET"
+font_size = 28
+
+[node name="NPCObserver" type="CharacterBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 1, 3)
+script = ExtResource("3_npc")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="NPCObserver"]
+mesh = SubResource("CapsuleMesh_agent")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NPCObserver"]
+shape = SubResource("CapsuleShape3D_agent")
+
+[node name="PredictionDisplay" type="Label3D" parent="NPCObserver"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+pixel_size = 0.01
+text = "NPC: Observing"
+font_size = 32
+
+[node name="SpawnPoint" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+
+[node name="CausalBridgeServer" type="Node" parent="."]
+script = ExtResource("4_bridge")
+port = 8080
+tick_rate = 10.0
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="Panel" type="Panel" parent="UI"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -280.0
+offset_top = 20.0
+offset_right = -20.0
+offset_bottom = 300.0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="UI/Panel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = -10.0
+offset_bottom = -10.0
+
+[node name="Title" type="Label" parent="UI/Panel/VBoxContainer"]
+layout_mode = 2
+text = "LEVEL 8: FEEDBACK LOOP"
+horizontal_alignment = 1
+
+[node name="HSeparator" type="HSeparator" parent="UI/Panel/VBoxContainer"]
+layout_mode = 2
+
+[node name="TempLabel" type="Label" parent="UI/Panel/VBoxContainer"]
+layout_mode = 2
+text = "Room Temp: 22.0°C"
+
+[node name="TargetLabel" type="Label" parent="UI/Panel/VBoxContainer"]
+layout_mode = 2
+text = "Target: 25.0°C"
+
+[node name="HeaterLabel" type="Label" parent="UI/Panel/VBoxContainer"]
+layout_mode = 2
+text = "Heater: 0%"
+
+[node name="EnergyLabel" type="Label" parent="UI/Panel/VBoxContainer"]
+layout_mode = 2
+text = "Energy Used: 0.0"
+
+[node name="RewardLabel" type="Label" parent="UI/Panel/VBoxContainer"]
+layout_mode = 2
+text = "Reward: 0.0"
+
+[node name="HSeparator2" type="HSeparator" parent="UI/Panel/VBoxContainer"]
+layout_mode = 2
+
+[node name="Instructions" type="Label" parent="UI/Panel/VBoxContainer"]
+layout_mode = 2
+text = "WASD: Move | E: Interact | Q: Set Target +2 | Z: Set Target -2"
+autowrap_mode = 2
+
+[node name="GraphHint" type="Label" parent="UI/Panel/VBoxContainer"]
+layout_mode = 2
+text = "Causal Graph: room_temp(t) ↔ heater(t+1)"
+autowrap_mode = 2
+modulate = Color(0.5, 0.8, 1, 1)

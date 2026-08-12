@@ -1,0 +1,198 @@
+[gd_scene load_steps=8 format=3 uid="uid://space9c9c9c9"]
+
+[ext_resource type="Script" path="res://levels/level9/SpaceChain.gd" id="1_space"]
+[ext_resource type="Script" path="res://levels/level9/TransferAgent.gd" id="2_agent"]
+[ext_resource type="Script" path="res://levels/level9/TransferBridge.gd" id="3_bridge"]
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_deck"]
+size = Vector2(25, 15)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_deck"]
+size = Vector3(25, 0.1, 15)
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_agent"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_agent"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_airlock"]
+size = Vector3(3, 3, 3)
+
+[node name="EnvSpace" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.354, 0.354, 0, 0.707, 0.707, -0.5, -0.612, 0.612, 0, 10, 10)
+shadow_enabled = true
+light_color = Color(0.6, 0.7, 1.0, 1)
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.707, 0.707, 0, -0.707, 0.707, 0, 15, 15)
+projection = 1
+size = 20.0
+
+[node name="Deck" type="StaticBody3D" parent="."]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Deck"]
+mesh = SubResource("PlaneMesh_deck")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Deck"]
+shape = SubResource("BoxShape3D_deck")
+
+[node name="SpaceChain" type="Node3D" parent="."]
+script = ExtResource("1_space")
+
+[node name="AirlockButton" type="StaticBody3D" parent="SpaceChain"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.5, 0)
+collision_layer = 4
+metadata/causal_role = "cause"
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="SpaceChain/AirlockButton"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+mesh = BoxMesh.new()
+
+[node name="ButtonLight" type="OmniLight3D" parent="SpaceChain/AirlockButton"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+light_color = Color(0.2, 0.8, 1.0, 1)
+omni_range = 3.0
+
+[node name="Area3D" type="Area3D" parent="SpaceChain/AirlockButton"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SpaceChain/AirlockButton/Area3D"]
+shape = SubResource("BoxShape3D_deck")
+
+[node name="Label3D" type="Label3D" parent="SpaceChain/AirlockButton"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+pixel_size = 0.012
+text = "AIRLOCK"
+font_size = 48
+
+[node name="Airlock" type="AnimatableBody3D" parent="SpaceChain"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 1.5, 0)
+metadata/causal_role = "mediator"
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="SpaceChain/Airlock"]
+mesh = SubResource("BoxMesh_airlock")
+
+[node name="DoorLeft" type="MeshInstance3D" parent="SpaceChain/Airlock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0, 0)
+mesh = BoxMesh.new()
+
+[node name="DoorRight" type="MeshInstance3D" parent="SpaceChain/Airlock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 0, 0)
+mesh = BoxMesh.new()
+
+[node name="Label3D" type="Label3D" parent="SpaceChain/Airlock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
+pixel_size = 0.01
+text = "AIRLOCK"
+font_size = 36
+
+[node name="PressureZone" type="Area3D" parent="SpaceChain"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.5, 0)
+metadata/causal_role = "effect1"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SpaceChain/PressureZone"]
+shape = SubResource("BoxShape3D_deck")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="SpaceChain/PressureZone"]
+mesh = BoxMesh.new()
+
+[node name="PressureDisplay" type="Label3D" parent="SpaceChain/PressureZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+pixel_size = 0.01
+text = "PRESSURE"
+font_size = 32
+
+[node name="StatusLight" type="StaticBody3D" parent="SpaceChain"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 2, 0)
+metadata/causal_role = "effect2"
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="SpaceChain/StatusLight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+mesh = SphereMesh.new()
+
+[node name="Light" type="OmniLight3D" parent="SpaceChain/StatusLight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+visible = false
+light_color = Color(0.1, 0.9, 0.2, 1)
+omni_range = 8.0
+
+[node name="Label3D" type="Label3D" parent="SpaceChain/StatusLight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+pixel_size = 0.012
+text = "STATUS"
+font_size = 48
+
+[node name="AgentBody" type="CharacterBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 5)
+collision_layer = 2
+collision_mask = 7
+script = ExtResource("2_agent")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="AgentBody"]
+mesh = SubResource("CapsuleMesh_agent")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="AgentBody"]
+shape = SubResource("CapsuleShape3D_agent")
+
+[node name="SpawnPoint" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 5)
+
+[node name="TransferBridge" type="Node" parent="."]
+script = ExtResource("3_bridge")
+port = 8080
+environment_name = "space"
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="Panel" type="Panel" parent="UI"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -300.0
+offset_top = 20.0
+offset_right = -20.0
+offset_bottom = 280.0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="UI/Panel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = -10.0
+offset_bottom = -10.0
+
+[node name="Title" type="Label" parent="UI/Panel/VBoxContainer"]
+layout_mode = 2
+text = "LEVEL 9C: SPACE STATION"
+horizontal_alignment = 1
+
+[node name="HSeparator" type="HSeparator" parent="UI/Panel/VBoxContainer"]
+layout_mode = 2
+
+[node name="ButtonLabel" type="Label" parent="UI/Panel/VBoxContainer"]
+layout_mode = 2
+text = "Button: false"
+
+[node name="AirlockLabel" type="Label" parent="UI/Panel/VBoxContainer"]
+layout_mode = 2
+text = "Airlock Cycling: false"
+
+[node name="PressureLabel" type="Label" parent="UI/Panel/VBoxContainer"]
+layout_mode = 2
+text = "Pressure Equal: false"
+
+[node name="LightLabel" type="Label" parent="UI/Panel/VBoxContainer"]
+layout_mode = 2
+text = "Light Green: false"
+
+[node name="HSeparator2" type="HSeparator" parent="UI/Panel/VBoxContainer"]
+layout_mode = 2
+
+[node name="Hint" type="Label" parent="UI/Panel/VBoxContainer"]
+layout_mode = 2
+text = "WASD: Move | E: Press Button\nCausal Chain: Button → Airlock → Pressure → Light"
+autowrap_mode = 2
